@@ -16,12 +16,32 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->prependToGroup('api', \App\Http\Middleware\LogAPI::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Catat alamat yang tidak ada
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if (! $request->is('api/*') || $request->route()) {
+                return null;
+            }
+
+            $body = ['message' => 'Endpoint not found.'];
+
+            \App\Models\LogModel::create([
+                'user_id'      => rescue(fn () => auth('api')->id(), null, false),
+                'log_method'   => $request->method(),
+                'log_url'      => $request->fullUrl(),
+                'log_ip'       => $request->ip(),
+                'log_request'  => json_encode(\App\Helpers\ApiFormatter::filterSensitiveData($request->all())),
+                'log_response' => json_encode($body),
+            ]);
+
+            return response()->json($body, 404);
+        });
 
         // Error 4xx di /api: pesan singkat
         $exceptions->render(function (HttpExceptionInterface $e, Request $request) {
