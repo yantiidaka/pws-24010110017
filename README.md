@@ -25,3 +25,25 @@ Semua URL diawali `/api`.
 | POST | /districts | Tambah kecamatan |
 | PUT, PATCH | /districts/{district} | Ubah kecamatan |
 | DELETE | /districts/{district} | Hapus kecamatan |
+
+
+## Tugas 3: JWT dan Hak Akses
+
+| Endpoint | Tanpa token | user | operator | admin |
+|---|---|---|---|---|
+| GET provinces, cities, districts | 401 | 200 | 200 | 200 |
+| POST, PUT, PATCH, DELETE provinces | 401 | 403 | 403 | boleh |
+| POST, PUT, PATCH, DELETE cities dan districts | 401 | 403 | boleh | boleh |
+| POST restore cities dan districts | 401 | 403 | 403 | boleh |
+
+### Restore berhasil (200)
+
+```json
+{"data":{"id":5,"province_id":1,"code":"99.99","name":"KotaUji","created_at":"2026-12-25T06:55:29.000000Z","updated_at":"2026-12-25T06:55:29.000000Z"}}
+```
+
+### Restore ditolak (409)
+
+```json
+{"message":"Province is deleted."}
+```
