@@ -1,9 +1,22 @@
-public static function filterSensitiveData(array $data = []): array
+<?php
+
+namespace App\Helpers;
+
+class ApiFormatter
 {
-    foreach (['password', 'password_confirmation', 'token', 'api_key', 'secret'] as $field) {
-        if (array_key_exists($field, $data)) {
-            $data[$field] = '[FILTERED]';
-        }
+    public static function createJson($code = null, $message = null, $data = null): array
+    {
+        return ['code' => $code, 'message' => $message, 'data' => $data];
     }
-    return $data;
+
+    public static function filterSensitiveData(array $data = []): array
+    {
+        foreach (['password', 'password_confirmation', 'token', 'api_key', 'secret'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $data[$field] = '[FILTERED]';
+            }
+        }
+
+        return $data;
+    }
 }
